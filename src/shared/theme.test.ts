@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTheme, readTheme, resolveTheme } from './theme';
+import { parseTheme, readTheme, themeAttribute } from './theme';
 
 describe('parseTheme', () => {
   it('acepta los tres modos', () => {
@@ -16,18 +16,6 @@ describe('parseTheme', () => {
   });
 });
 
-describe('resolveTheme', () => {
-  it('en modo sistema sigue al sistema operativo', () => {
-    expect(resolveTheme('sistema', true)).toBe('oscuro');
-    expect(resolveTheme('sistema', false)).toBe('claro');
-  });
-
-  it('la elección manual prevalece', () => {
-    expect(resolveTheme('claro', true)).toBe('claro');
-    expect(resolveTheme('oscuro', false)).toBe('oscuro');
-  });
-});
-
 describe('readTheme', () => {
   it('lee la preferencia guardada', () => {
     expect(readTheme(() => 'oscuro')).toBe('oscuro');
@@ -39,5 +27,13 @@ describe('readTheme', () => {
         throw new Error('bloqueado');
       }),
     ).toBe('sistema');
+  });
+});
+
+describe('themeAttribute', () => {
+  it('sistema no pone atributo; claro y oscuro sí', () => {
+    expect(themeAttribute('sistema')).toBeNull();
+    expect(themeAttribute('claro')).toBe('light');
+    expect(themeAttribute('oscuro')).toBe('dark');
   });
 });

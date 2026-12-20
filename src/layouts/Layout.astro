@@ -1,4 +1,6 @@
 ---
+import '@styles/tema.css';
+import '@styles/theme-menu.css';
 import '@styles/global.css';
 import { perfil } from '@data/cv';
 import { withBase } from '@shared/config/base';
@@ -51,7 +53,8 @@ const jsonLd = {
     <meta name="description" content={descripcion} />
     <meta name="author" content={perfil.nombre} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14151c" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     {canonical && <link rel="canonical" href={canonical} />}
 
@@ -79,6 +82,7 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
       // Aplica el tema antes de pintar para evitar parpadeo. La lógica probada vive en shared/theme.
+      // Sin elección guardada (primera visita) no se pone atributo: manda el sistema (tema.css).
       (() => {
         let guardado = null;
         try {
@@ -86,10 +90,8 @@ const jsonLd = {
         } catch {
           // sin acceso a localStorage: se usa el del sistema
         }
-        const oscuro =
-          guardado === 'oscuro' ||
-          (guardado !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+        if (guardado === 'claro') document.documentElement.dataset.theme = 'light';
+        if (guardado === 'oscuro') document.documentElement.dataset.theme = 'dark';
       })();
     </script>
   </head>

@@ -2,15 +2,14 @@
 import {
   Award,
   BriefcaseBusiness,
-  ChevronDown,
   Code,
   FolderKanban,
   GraduationCap,
-  Monitor,
-  Moon,
-  Sun,
   UserRound,
 } from '@lucide/astro';
+import ThemeMenu from '@components/ThemeMenu.astro';
+import { perfil } from '@data/cv';
+import { withBase } from '@shared/config/base';
 
 const secciones = [
   { texto: 'Profile', id: 'descripcion', Icono: UserRound },
@@ -21,103 +20,28 @@ const secciones = [
   { texto: 'Certifications', id: 'certificaciones', Icono: Award },
 ];
 
-const temas = [
-  { valor: 'sistema', texto: 'System theme', Icono: Monitor },
-  { valor: 'claro', texto: 'Light theme', Icono: Sun },
-  { valor: 'oscuro', texto: 'Dark theme', Icono: Moon },
-];
+// Identidad del encabezado: nombre corto e iniciales para el logo.
+const [nombre = '', apellido = ''] = perfil.nombre.split(' ');
+const nombreCorto = `${nombre} ${apellido}`.trim();
+const iniciales = `${nombre.charAt(0)}${apellido.charAt(0)}`;
 ---
 
 <nav class="nav" aria-label="Main">
-  <div class="nav-links">
-    {
-      secciones.map(({ texto, id, Icono }) => (
-        <a href={`#${id}`} title={texto}>
-          <Icono class="nav-icono" size={20} aria-hidden="true" />
-          <span class="nav-texto">{texto}</span>
-        </a>
-      ))
-    }
-  </div>
-  <details class="tema">
-    <summary aria-label="Color theme" title="Color theme">
+  <div class="nav-interior">
+    <a class="nav-marca" href={withBase('/')} aria-label={`${perfil.nombre}, home`}>
+      <span class="nav-logo" aria-hidden="true">{iniciales}</span>
+      <span class="nav-nombre">{nombreCorto}</span>
+    </a>
+    <div class="nav-links">
       {
-        temas.map(({ valor, Icono }) => (
-          <span data-tema-icono={valor} hidden={valor !== 'sistema'}>
-            <Icono size={18} aria-hidden="true" />
-          </span>
-        ))
-      }
-      <ChevronDown class="tema-flecha" size={14} aria-hidden="true" />
-    </summary>
-    <div class="tema-menu" role="group" aria-label="Color theme">
-      {
-        temas.map(({ valor, texto, Icono }) => (
-          <button
-            class="tema-opcion"
-            type="button"
-            data-tema-opcion={valor}
-            aria-label={texto}
-            aria-pressed={valor === 'sistema' ? 'true' : 'false'}
-            title={texto}
-          >
-            <Icono size={18} aria-hidden="true" />
-          </button>
+        secciones.map(({ texto, id, Icono }) => (
+          <a href={`#${id}`} title={texto}>
+            <Icono class="nav-icono" size={20} aria-hidden="true" />
+            <span class="nav-texto">{texto}</span>
+          </a>
         ))
       }
     </div>
-  </details>
+    <ThemeMenu />
+  </div>
 </nav>
-
-<script>
-  import { THEME_KEY, parseTheme, readTheme, resolveTheme, type Theme } from '@shared/theme';
-
-  const raiz = document.documentElement;
-  const menu = document.querySelector<HTMLDetailsElement>('.tema');
-  const iconos = document.querySelectorAll<HTMLElement>('[data-tema-icono]');
-  const botones = document.querySelectorAll<HTMLButtonElement>('[data-tema-opcion]');
-  const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)');
-  let preferencia: Theme = readTheme(() => localStorage.getItem(THEME_KEY));
-
-  const aplicar = () => {
-    raiz.dataset.tema = resolveTheme(preferencia, sistemaOscuro.matches);
-    botones.forEach((boton) =>
-      boton.setAttribute('aria-pressed', String(boton.dataset.temaOpcion === preferencia)),
-    );
-    iconos.forEach((icono) => {
-      icono.hidden = icono.dataset.temaIcono !== preferencia;
-    });
-  };
-  aplicar();
-
-  const cerrarMenu = (devolverFoco: boolean) => {
-    if (!menu?.open) return;
-    menu.open = false;
-    if (devolverFoco) menu.querySelector('summary')?.focus();
-  };
-  document.addEventListener('click', (evento) => {
-    if (evento.target instanceof Node && !menu?.contains(evento.target)) cerrarMenu(false);
-  });
-  menu?.addEventListener('keydown', (evento) => {
-    if (evento.key === 'Escape') cerrarMenu(true);
-  });
-  menu?.addEventListener('focusout', (evento) => {
-    if (evento.relatedTarget instanceof Node && !menu.contains(evento.relatedTarget)) {
-      cerrarMenu(false);
-    }
-  });
-
-  sistemaOscuro.addEventListener('change', aplicar);
-  botones.forEach((boton) =>
-    boton.addEventListener('click', () => {
-      preferencia = parseTheme(boton.dataset.temaOpcion);
-      aplicar();
-      cerrarMenu(true);
-      try {
-        localStorage.setItem(THEME_KEY, preferencia);
-      } catch {
-        // Without localStorage access, the theme lasts for this session only.
-      }
-    }),
-  );
-</script>

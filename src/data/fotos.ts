@@ -23,7 +23,7 @@ const RAIZ_PUBLICA = join(process.cwd(), 'public', 'proyectos');
  *  - Texto alternativo: `alts` (opcional, uno por imagen, en el mismo orden) o, si falta,
  *    "<nombre> screenshot N".
  *
- * Uso dentro de un proyecto:  ...fotosDe('file-manager', 'File Manager', ['Main view', 'Upload dialog'])
+ * Uso dentro de un proyecto:  ...fotosDe('file-manager', 'ArchivoKit', ['Main view', 'Upload dialog'])
  */
 export function fotosDe(
   carpeta: string,

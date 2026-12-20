@@ -191,7 +191,7 @@ export const experiencia: Experiencia[] = [
 // Los SVG de ilustración actuales (/proyectos/*.svg) siguen funcionando mientras tanto.
 export const proyectos: Proyecto[] = [
   {
-    titulo: 'File Manager',
+    titulo: 'ArchivoKit',
     descripcion:
       'A file processing tool (FastAPI API + React interface) that runs batch image pipelines and PDF conversions, backed by an automated quality gate with pytest, coverage thresholds, static analysis, and dependency auditing.',
     detalles: [
@@ -212,12 +212,12 @@ export const proyectos: Proyecto[] = [
       'Docker',
       'Pillow',
     ],
-    githubUrl: 'https://github.com/leojac/Manejador_archivos',
+    githubUrl: 'https://github.com/leojac/archivokit-front',
     // demoUrl: 'https://tu-pagina.com', // descomenta cuando tenga página publicada
-    ...fotosDe('file-manager', 'File Manager'),
+    ...fotosDe('file-manager', 'ArchivoKit'),
   },
   {
-    titulo: 'Personal Blog',
+    titulo: 'Stack & Queries',
     descripcion:
       'A bilingual (Spanish/English) blog about data analysis with Excel, Python, SQL, and machine learning, built with Astro and the same automated quality pipeline as my other projects.',
     detalles: [
@@ -227,12 +227,12 @@ export const proyectos: Proyecto[] = [
       'Husky and commitlint enforce Conventional Commits; CI builds the Docker image and checks /health, and Nginx serves it with security headers, including a CSP that allows the theme script by hash instead of unsafe-inline.',
     ],
     tags: ['Astro', 'TypeScript', 'Vitest', 'GitHub Actions', 'Markdown', 'Docker', 'Nginx'],
-    githubUrl: 'https://github.com/leojac/Blog_personal',
+    githubUrl: 'https://github.com/leojac/stack-and-queries',
     // demoUrl: 'https://tu-pagina.com', // descomenta cuando tenga página publicada
-    ...fotosDe('personal-blog', 'Personal Blog'),
+    ...fotosDe('personal-blog', 'Stack & Queries'),
   },
   {
-    titulo: 'Panini Fake',
+    titulo: 'Panini Store Redesign',
     descripcion:
       'An unofficial redesign concept of a manga store front end with URL-driven catalog filters, cart, and wishlist over a mock API, covered by component tests and an automated CI pipeline.',
     detalles: [
@@ -252,9 +252,9 @@ export const proyectos: Proyecto[] = [
       'React Router',
       'Docker',
     ],
-    githubUrl: 'https://github.com/leojac/Panini_fake',
+    githubUrl: 'https://github.com/leojac/panini-store-redesign',
     // demoUrl: 'https://tu-pagina.com', // descomenta cuando tenga página publicada
-    ...fotosDe('panini-fake', 'Panini Fake'),
+    ...fotosDe('panini-fake', 'Panini Store Redesign'),
   },
   {
     titulo: 'FitTrack',
@@ -295,7 +295,7 @@ export const proyectos: Proyecto[] = [
       'OpenCV',
       'IBM Watson',
     ],
-    githubUrl: 'https://github.com/leojac/Principio_Ia',
+    githubUrl: 'https://github.com/leojac/ai-principles',
     // demoUrl: 'https://tu-pagina.com', // descomenta cuando tenga página publicada
     ...fotosDe('ai-principles', 'AI Principles'),
   },

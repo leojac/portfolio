@@ -1,0 +1,123 @@
+---
+/**
+ * Menú de tema del estándar de diseño (estilos en styles/theme-menu.css): botón con el icono del
+ * modo actual que abre las tres opciones con icono y texto.
+ */
+import { Check, Moon, SunMedium, SunMoon } from '@lucide/astro';
+
+const etiqueta = 'Color theme';
+const opciones = [
+  { valor: 'sistema', texto: 'System', Icono: SunMoon },
+  { valor: 'claro', texto: 'Light', Icono: SunMedium },
+  { valor: 'oscuro', texto: 'Dark', Icono: Moon },
+];
+---
+
+<div class="theme-menu" data-theme-menu data-label={etiqueta}>
+  <button
+    type="button"
+    class="theme-menu-trigger"
+    aria-expanded="false"
+    aria-controls="theme-menu-panel"
+    aria-label={`${etiqueta}: System`}
+    title={`${etiqueta}: System`}
+  >
+    {
+      opciones.map(({ valor, Icono }) => (
+        <span class="theme-menu-icon" data-theme-icon={valor} hidden={valor !== 'sistema'}>
+          <Icono size={20} aria-hidden="true" />
+        </span>
+      ))
+    }
+  </button>
+  <div class="theme-menu-panel" id="theme-menu-panel" role="group" aria-label={etiqueta} hidden>
+    {
+      opciones.map(({ valor, texto, Icono }) => (
+        <button
+          type="button"
+          class="theme-menu-option"
+          data-theme-option={valor}
+          data-texto={texto}
+          aria-pressed={valor === 'sistema' ? 'true' : 'false'}
+        >
+          <Icono size={18} aria-hidden="true" />
+          <span>{texto}</span>
+          <Check size={16} class="theme-menu-check" aria-hidden="true" />
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { THEME_KEY, parseTheme, readTheme, themeAttribute, type Theme } from '@shared/theme';
+
+  const raiz = document.documentElement;
+  const menu = document.querySelector<HTMLElement>('[data-theme-menu]');
+  const boton = menu?.querySelector<HTMLButtonElement>('.theme-menu-trigger');
+  const panel = menu?.querySelector<HTMLElement>('.theme-menu-panel');
+
+  if (menu && boton && panel) {
+    const opciones = Array.from(menu.querySelectorAll<HTMLButtonElement>('[data-theme-option]'));
+    const iconos = Array.from(menu.querySelectorAll<HTMLElement>('[data-theme-icon]'));
+
+    const mostrar = (tema: Theme): void => {
+      opciones.forEach((opcion) =>
+        opcion.setAttribute('aria-pressed', String(opcion.dataset.themeOption === tema)),
+      );
+      iconos.forEach((icono) => {
+        icono.hidden = icono.dataset.themeIcon !== tema;
+      });
+      const actual = opciones.find((opcion) => opcion.dataset.themeOption === tema);
+      const texto = `${menu.dataset.label ?? ''}: ${actual?.dataset.texto ?? tema}`;
+      boton.setAttribute('aria-label', texto);
+      boton.title = texto;
+    };
+
+    const abrir = (): void => {
+      panel.hidden = false;
+      boton.setAttribute('aria-expanded', 'true');
+      menu.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+    };
+
+    const cerrar = (devolverFoco: boolean): void => {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      boton.setAttribute('aria-expanded', 'false');
+      if (devolverFoco) boton.focus();
+    };
+
+    mostrar(readTheme(() => localStorage.getItem(THEME_KEY)));
+
+    boton.addEventListener('click', () => (panel.hidden ? abrir() : cerrar(true)));
+
+    opciones.forEach((opcion) =>
+      opcion.addEventListener('click', () => {
+        const tema = parseTheme(opcion.dataset.themeOption);
+        const atributo = themeAttribute(tema);
+        if (atributo) raiz.dataset.theme = atributo;
+        else raiz.removeAttribute('data-theme');
+        try {
+          localStorage.setItem(THEME_KEY, tema);
+        } catch {
+          // Without localStorage access, the theme lasts for this session only.
+        }
+        mostrar(tema);
+        cerrar(true);
+      }),
+    );
+
+    menu.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape') cerrar(true);
+    });
+    // Tab fuera del menú lo cierra (el clic fuera lo atiende el listener de document).
+    menu.addEventListener('focusout', (evento) => {
+      if (evento.relatedTarget instanceof Node && !menu.contains(evento.relatedTarget)) {
+        cerrar(false);
+      }
+    });
+    document.addEventListener('click', (evento) => {
+      if (evento.target instanceof Node && !menu.contains(evento.target)) cerrar(false);
+    });
+  }
+</script>
