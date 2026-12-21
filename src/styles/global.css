@@ -151,9 +151,18 @@ a {
   gap: 0.4rem;
 }
 
-.nav-links a:hover {
+/* La sección visible se marca con el scroll (src/shared/nav-activa.ts). */
+.nav-links a[aria-current] {
   background: var(--color-acento-suave);
   color: var(--color-texto);
+}
+
+/* Solo con mouse: en pantallas táctiles el hover se queda pegado tras tocar. */
+@media (hover: hover) {
+  .nav-links a:hover {
+    background: var(--color-acento-suave);
+    color: var(--color-texto);
+  }
 }
 
 /* Los iconos de sección solo se ven en móvil, en lugar del texto */
@@ -915,8 +924,16 @@ a {
   }
 
   .dialog-contenido {
-    display: block;
+    display: flow-root;
     height: auto;
+  }
+
+  /* En móvil todo el diálogo se desplaza: el botón se queda pegado arriba
+     en vez de irse con el scroll. El margen negativo evita que empuje la imagen. */
+  .dialog-cerrar {
+    position: sticky;
+    top: 0.75rem;
+    margin: 0.75rem 0.75rem -3.25rem auto;
   }
 
   .dialog-media {
@@ -925,10 +942,6 @@ a {
 
   .dialog-cuerpo {
     overflow: visible;
-  }
-
-  .dialog-cabecera {
-    padding-right: 1.5rem;
   }
 }
 

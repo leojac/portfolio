@@ -45,3 +45,10 @@ const iniciales = `${nombre.charAt(0)}${apellido.charAt(0)}`;
     <ThemeMenu />
   </div>
 </nav>
+
+<script>
+  import { initializeNavActiva } from '@shared/nav-activa';
+
+  const nav = document.querySelector<HTMLElement>('.nav');
+  if (nav) initializeNavActiva(nav);
+</script>
